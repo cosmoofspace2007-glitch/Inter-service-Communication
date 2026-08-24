@@ -1,0 +1,40 @@
+services:
+
+  core-db:
+    image: postgres:16
+    container_name: core-db
+    environment:
+      POSTGRES_DB: banking
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    networks:
+      - banking-network
+
+  account-service:
+    build: ./account-service
+    container_name: account-service
+    ports:
+      - "8080:8080"
+    networks:
+      - banking-network
+    depends_on:
+      - core-db
+
+  transaction-service:
+    build: ./transaction-service
+    container_name: transaction-service
+    ports:
+      - "8081:8081"
+    networks:
+      - banking-network
+    depends_on:
+      - account-service
+
+volumes:
+  pg-data:
+
+networks:
+  banking-network:
+    driver: bridge
